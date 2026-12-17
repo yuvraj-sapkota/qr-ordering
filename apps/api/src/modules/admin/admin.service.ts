@@ -1,5 +1,6 @@
 import { RestaurantStatus } from "@prisma/client";
 import { prisma } from "../../db";
+import { ApiError } from "../../utils/api-error";
 
 export function listRestaurants(status?: RestaurantStatus) {
   return prisma.restaurant.findMany({
@@ -11,10 +12,18 @@ export function listRestaurants(status?: RestaurantStatus) {
   });
 }
 
-export function setRestaurantStatus(id: string, status: RestaurantStatus) {
-  return prisma.restaurant.update({
+export async function setRestaurantStatus(
+  id: string,
+  status: RestaurantStatus,
+) {
+  const { count } = await prisma.restaurant.updateMany({
     where: { id },
     data: { status },
+  });
+  if (count === 0) throw ApiError.notFound("Restaurant not found");
+
+  return prisma.restaurant.findUnique({
+    where: { id },
     select: { id: true, name: true, status: true },
   });
 }

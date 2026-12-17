@@ -9,6 +9,13 @@ import {
   updateItem,
   deleteItem,
 } from "./menu.controller";
+import { validate } from "../../middleware/validate";
+import {
+  createCategorySchema,
+  updateCategorySchema,
+  createItemSchema,
+  updateItemSchema,
+} from "./menu.schema";
 
 export const menuRouter = Router();
 
@@ -17,10 +24,10 @@ menuRouter.use(requireAuth, requireRole("OWNER"));
 
 menuRouter.get("/", getMenu);
 
-menuRouter.post("/categories", createCategory);
-menuRouter.patch("/categories/:id", updateCategory);
+menuRouter.post("/categories", validate(createCategorySchema), createCategory);
+menuRouter.patch("/categories/:id", validate(updateCategorySchema), updateCategory);
 menuRouter.delete("/categories/:id", deleteCategory);
 
-menuRouter.post("/items", createItem);
-menuRouter.patch("/items/:id", updateItem);
+menuRouter.post("/items", validate(createItemSchema), createItem);
+menuRouter.patch("/items/:id", validate(updateItemSchema), updateItem);
 menuRouter.delete("/items/:id", deleteItem);

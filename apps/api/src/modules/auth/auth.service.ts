@@ -3,6 +3,7 @@ import { prisma } from "../../db";
 import { RegisterInput } from "./auth.schema";
 import jwt from "jsonwebtoken";
 import { LoginInput } from "./auth.schema";
+import { ApiError } from "../../utils/api-error";
 
 function makeSlug(name: string) {
   const base = name
@@ -17,7 +18,7 @@ export async function registerRestaurant(input: RegisterInput) {
   const existing = await prisma.user.findUnique({
     where: { email: input.email },
   });
-  if (existing) throw new Error("EMAIL_TAKEN");
+  if (existing) throw ApiError.conflict("Email already registered");
 
   const passwordHash = await bcrypt.hash(input.password, 10);
 
@@ -45,13 +46,13 @@ export async function login(input: LoginInput) {
     where: { email: input.email },
     include: { restaurant: true },
   });
-  if (!user) throw new Error("INVALID_CREDENTIALS");
+  if (!user) throw ApiError.unauthorized("Invalid email or password");
 
   const ok = await bcrypt.compare(input.password, user.passwordHash);
-  if (!ok) throw new Error("INVALID_CREDENTIALS");
+  if (!ok) throw ApiError.unauthorized("Invalid email or password");
 
   if (user.role !== "SUPER_ADMIN" && user.restaurant?.status !== "ACTIVE") {
-    throw new Error("RESTAURANT_NOT_ACTIVE");
+    throw ApiError.forbidden("Your restaurant is not approved yet");
   }
 
   const token = jwt.sign(
