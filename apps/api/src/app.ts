@@ -1,9 +1,15 @@
 import express from "express";
 import { prisma } from "./db";
+import { authRouter } from "./modules/auth/auth.routes";
+import { adminRouter } from "./modules/admin/admin.route";
+import { menuRouter } from "./modules/menu/menu.routes";
 
 export const app = express();
 
 app.use(express.json());
+app.use("/auth", authRouter);
+app.use("/admin", adminRouter);
+app.use("/menu", menuRouter);
 
 app.get("/health", async (_req, res) => {
   try {

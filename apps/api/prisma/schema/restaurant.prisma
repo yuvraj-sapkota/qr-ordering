@@ -1,0 +1,18 @@
+enum RestaurantStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+model Restaurant {
+  id        String           @id @default(cuid())
+  name      String
+  slug      String           @unique
+  phone     String?
+  address   String?
+  status    RestaurantStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+  users     User[]
+  categories Category[]
+  menuItems  MenuItem[]
+}
